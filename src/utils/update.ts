@@ -59,32 +59,25 @@ export async function getRunningVersion(): Promise<Running> {
       /* fallthrough */
     }
   }
-  return { code: 14, name: '2.0.5' }
+  return { code: 15, name: '2.0.6' }
 }
 
 /**
- * 更新信息的多个下载源：GitHub 原站在国内经常连不上，所以优先走国内可达的 jsDelivr CDN，
- * 依次尝试，哪个通用哪个；安装包也从同一个源下载。
+ * 更新信息的多个来源：GitHub 原站在国内经常连不上，jsDelivr CDN 国内可达但可能有缓存延迟。
+ * 同时向所有来源请求，取版本号最高的那份；安装包优先从 jsDelivr 下载（新文件不会有缓存问题）。
  */
+const JSDELIVR = (f: string) => `https://fastly.jsdelivr.net/gh/Thomas-byte007/WorkBench@main/${f}`
 const SOURCES: { latest: string; apk: (file: string) => string }[] = [
-  {
-    latest: 'https://fastly.jsdelivr.net/gh/Thomas-byte007/WorkBench@main/latest.json',
-    apk: (f) => `https://fastly.jsdelivr.net/gh/Thomas-byte007/WorkBench@main/${f}`,
-  },
-  {
-    latest: 'https://cdn.jsdelivr.net/gh/Thomas-byte007/WorkBench@main/latest.json',
-    apk: (f) => `https://cdn.jsdelivr.net/gh/Thomas-byte007/WorkBench@main/${f}`,
-  },
-  {
-    latest: LATEST_URL,
-    apk: (f) => `https://raw.githubusercontent.com/Thomas-byte007/WorkBench/main/${f}`,
-  },
+  { latest: LATEST_URL, apk: (f) => `https://raw.githubusercontent.com/Thomas-byte007/WorkBench/main/${f}` },
+  { latest: JSDELIVR('latest.json'), apk: JSDELIVR },
+  { latest: `https://cdn.jsdelivr.net/gh/Thomas-byte007/WorkBench@main/latest.json`, apk: JSDELIVR },
 ]
 if (!Capacitor.isNativePlatform()) {
   // 浏览器开发调试：走 vite 代理
   SOURCES.unshift({ latest: '/np/githubraw/Thomas-byte007/WorkBench/main/latest.json', apk: (f) => f })
 }
-let apkResolver: ((file: string) => string) = SOURCES[0].apk
+let apkResolver: ((file: string) => string) = SOURCES[1].apk
+let jsdelivrOk = false
 
 async function getText(url: string): Promise<string> {
   if (Capacitor.isNativePlatform()) {
@@ -98,24 +91,30 @@ async function getText(url: string): Promise<string> {
 }
 
 export async function fetchLatest(): Promise<LatestInfo> {
-  let lastErr: unknown = null
-  for (const src of SOURCES) {
-    try {
+  const results = await Promise.allSettled(
+    SOURCES.map(async (src) => {
       const j = JSON.parse(await getText(src.latest))
       if (!j || typeof j.versionCode !== 'number' || typeof j.apk !== 'string') throw new Error('更新信息格式不正确')
-      apkResolver = src.apk
-      return j as LatestInfo
-    } catch (e) {
-      lastErr = e
-    }
+      return { info: j as LatestInfo, apk: src.apk, cdn: src.latest.includes('jsdelivr') }
+    }),
+  )
+  const ok = results
+    .filter((r): r is PromiseFulfilledResult<{ info: LatestInfo; apk: (f: string) => string; cdn: boolean }> => r.status === 'fulfilled')
+    .map((r) => r.value)
+  if (!ok.length) {
+    const err = results.find((r): r is PromiseRejectedResult => r.status === 'rejected') as PromiseRejectedResult | undefined
+    throw err?.reason instanceof Error ? err.reason : new Error('所有更新源都无法访问')
   }
-  throw lastErr instanceof Error ? lastErr : new Error('所有更新源都无法访问')
+  const best = ok.reduce((a, b) => (b.info.versionCode > a.info.versionCode ? b : a))
+  apkResolver = best.apk
+  jsdelivrOk = ok.some((r) => r.cdn)
+  return best.info
 }
 
-/** 安装包地址：与刚才成功取得更新信息的源保持一致 */
+/** 安装包地址：优先 jsDelivr（国内可达，且新文件无缓存），否则与更新信息同一来源 */
 export function apkUrl(info: LatestInfo): string {
   const file = info.apk.split('/').pop() || ''
-  return apkResolver(file)
+  return (jsdelivrOk ? JSDELIVR : apkResolver)(file)
 }
 
 /** manual=true：忽略「稍后」与检查间隔 */

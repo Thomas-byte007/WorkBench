@@ -1,8 +1,8 @@
 {
-  "versionCode": 14,
-  "versionName": "2.0.5",
+  "versionCode": 15,
+  "versionName": "2.0.6",
   "notes": "更新检查改用国内可访问的下载源，解决连不上 GitHub 导致收不到更新提示的问题",
-  "apk": "https://raw.githubusercontent.com/Thomas-byte007/WorkBench/main/workbench-v2.0.5.apk",
-  "size": 4522281,
+  "apk": "https://raw.githubusercontent.com/Thomas-byte007/WorkBench/main/workbench-v2.0.6.apk",
+  "size": 4522459,
   "publishedAt": "2026-12-16"
 }
