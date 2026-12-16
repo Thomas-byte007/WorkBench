@@ -1,8 +1,8 @@
 {
-  "versionCode": 12,
-  "versionName": "2.0.3",
-  "notes": "修复切换页面可能卡死的问题",
-  "apk": "https://raw.githubusercontent.com/Thomas-byte007/WorkBench/main/workbench-v2.0.3.apk",
-  "size": 4521884,
+  "versionCode": 13,
+  "versionName": "2.0.4",
+  "notes": "修复「我的」页面文字与控件挤在一起的问题；不再跟随系统字体放大",
+  "apk": "https://raw.githubusercontent.com/Thomas-byte007/WorkBench/main/workbench-v2.0.4.apk",
+  "size": 4522052,
   "publishedAt": "2026-12-16"
 }

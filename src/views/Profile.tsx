@@ -22,7 +22,7 @@ import { RecPrefsSheet, BlockManagerSheet } from '../components/RecSheets'
 import { IconTarget, IconBell, IconInfo, IconTrash, IconLayout, IconNewspaper, IconSliders, IconKey, IconMoon, IconDatabase, IconCopy, IconShield, IconStar, IconArrowUp, IconArrowDown, IconCalendar, IconBookmark, IconRefresh } from '../components/Icons'
 import type { Nav } from '../App'
 
-const VERSION = 'v2.0.3'
+const VERSION = 'v2.0.4'
 
 function Seg<T extends string>({ value, options, onChange }: { value: T; options: [T, string][]; onChange: (v: T) => void }) {
   return (
@@ -327,7 +327,7 @@ export default function Profile({ nav }: { nav: Nav }) {
           icon={<IconRefresh size={18} />}
           tint="var(--teal-tint)"
           title="检查更新"
-          sub={checking ? '正在检查…' : `当前 ${verName} · 有新版本时会弹窗提示`}
+          sub={checking ? '正在检查…' : `当前 ${verName}`}
           onClick={() => {
             if (checking) return
             setChecking(true)
@@ -340,7 +340,7 @@ export default function Profile({ nav }: { nav: Nav }) {
           right={<span className="chev">›</span>}
         />
       </div>
-      <div className="card" style={{ padding: '15px 16px' }}>
+      <div className="card" style={{ padding: '15px 16px', marginTop: 12 }}>
         <div style={{ display: 'flex', gap: 8 }}>
           <IconInfo size={16} style={{ color: 'var(--ink3)', flex: 'none', marginTop: 2 }} />
           <div style={{ fontSize: 12.5, color: 'var(--ink2)', lineHeight: 1.7 }}>
