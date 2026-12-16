@@ -1,0 +1,11 @@
+# 依赖与构建产物
+node_modules/
+dist/
+*.log
+
+# 截图 / 临时文件
+.test-shots/
+scripts/.*-bundle.mjs
+
+# 旧版安装包（仓库只保留最新版）
+个人工作台-v1.5.1.apk
