@@ -22,7 +22,7 @@ import { RecPrefsSheet, BlockManagerSheet } from '../components/RecSheets'
 import { IconTarget, IconBell, IconInfo, IconTrash, IconLayout, IconNewspaper, IconSliders, IconKey, IconMoon, IconDatabase, IconCopy, IconShield, IconStar, IconArrowUp, IconArrowDown, IconCalendar, IconBookmark, IconRefresh } from '../components/Icons'
 import type { Nav } from '../App'
 
-const VERSION = 'v2.0.1'
+const VERSION = 'v2.0.2'
 
 function Seg<T extends string>({ value, options, onChange }: { value: T; options: [T, string][]; onChange: (v: T) => void }) {
   return (

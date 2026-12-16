@@ -13,5 +13,14 @@ scripts/.*-bundle.mjs
 .test-shots2/
 
 workbench-*.apk
-!workbench-v2.0.1.apk
+!workbench-v2.0.2.apk
 个人工作台-*.apk
+icon/plane-raw.png
+icon/plane-cut.png
+icon/plane-bright.png
+icon/plane-matte.png
+icon/*-preview.png
+icon/corner.png
+icon/bottom.png
+icon/sheet.png
+icon/preview.png
