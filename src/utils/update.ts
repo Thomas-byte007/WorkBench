@@ -59,23 +59,63 @@ export async function getRunningVersion(): Promise<Running> {
       /* fallthrough */
     }
   }
-  return { code: 13, name: '2.0.4' }
+  return { code: 14, name: '2.0.5' }
+}
+
+/**
+ * 更新信息的多个下载源：GitHub 原站在国内经常连不上，所以优先走国内可达的 jsDelivr CDN，
+ * 依次尝试，哪个通用哪个；安装包也从同一个源下载。
+ */
+const SOURCES: { latest: string; apk: (file: string) => string }[] = [
+  {
+    latest: 'https://fastly.jsdelivr.net/gh/Thomas-byte007/WorkBench@main/latest.json',
+    apk: (f) => `https://fastly.jsdelivr.net/gh/Thomas-byte007/WorkBench@main/${f}`,
+  },
+  {
+    latest: 'https://cdn.jsdelivr.net/gh/Thomas-byte007/WorkBench@main/latest.json',
+    apk: (f) => `https://cdn.jsdelivr.net/gh/Thomas-byte007/WorkBench@main/${f}`,
+  },
+  {
+    latest: LATEST_URL,
+    apk: (f) => `https://raw.githubusercontent.com/Thomas-byte007/WorkBench/main/${f}`,
+  },
+]
+if (!Capacitor.isNativePlatform()) {
+  // 浏览器开发调试：走 vite 代理
+  SOURCES.unshift({ latest: '/np/githubraw/Thomas-byte007/WorkBench/main/latest.json', apk: (f) => f })
+}
+let apkResolver: ((file: string) => string) = SOURCES[0].apk
+
+async function getText(url: string): Promise<string> {
+  if (Capacitor.isNativePlatform()) {
+    const res = await CapacitorHttp.get({ url, responseType: 'text', connectTimeout: 8000, readTimeout: 8000 })
+    if (res.status !== 200) throw new Error(`HTTP ${res.status}`)
+    return typeof res.data === 'string' ? res.data : JSON.stringify(res.data)
+  }
+  const res = await fetch(url, { signal: AbortSignal.timeout(8000) })
+  if (!res.ok) throw new Error(`HTTP ${res.status}`)
+  return res.text()
 }
 
 export async function fetchLatest(): Promise<LatestInfo> {
-  let text: string
-  if (Capacitor.isNativePlatform()) {
-    const res = await CapacitorHttp.get({ url: LATEST_URL, responseType: 'text', connectTimeout: 10000, readTimeout: 10000 })
-    if (res.status !== 200) throw new Error(`HTTP ${res.status}`)
-    text = typeof res.data === 'string' ? res.data : JSON.stringify(res.data)
-  } else {
-    const res = await fetch('/np/githubraw/Thomas-byte007/WorkBench/main/latest.json', { signal: AbortSignal.timeout(10000) })
-    if (!res.ok) throw new Error(`HTTP ${res.status}`)
-    text = await res.text()
+  let lastErr: unknown = null
+  for (const src of SOURCES) {
+    try {
+      const j = JSON.parse(await getText(src.latest))
+      if (!j || typeof j.versionCode !== 'number' || typeof j.apk !== 'string') throw new Error('更新信息格式不正确')
+      apkResolver = src.apk
+      return j as LatestInfo
+    } catch (e) {
+      lastErr = e
+    }
   }
-  const j = JSON.parse(text)
-  if (!j || typeof j.versionCode !== 'number' || typeof j.apk !== 'string') throw new Error('更新信息格式不正确')
-  return j as LatestInfo
+  throw lastErr instanceof Error ? lastErr : new Error('所有更新源都无法访问')
+}
+
+/** 安装包地址：与刚才成功取得更新信息的源保持一致 */
+export function apkUrl(info: LatestInfo): string {
+  const file = info.apk.split('/').pop() || ''
+  return apkResolver(file)
 }
 
 /** manual=true：忽略「稍后」与检查间隔 */
@@ -110,7 +150,7 @@ export function skipUpdate(versionCode: number) {
 /** 系统浏览器下载安装包；下载完成后 Android 会提示安装 */
 export function downloadUpdate(info: LatestInfo) {
   hideUpdate()
-  window.open(info.apk, '_system')
+  window.open(apkUrl(info), '_system')
 }
 
 /* ---------------- 弹窗状态 ---------------- */
