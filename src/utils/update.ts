@@ -59,7 +59,7 @@ export async function getRunningVersion(): Promise<Running> {
       /* fallthrough */
     }
   }
-  return { code: 11, name: '2.0.2' }
+  return { code: 12, name: '2.0.3' }
 }
 
 export async function fetchLatest(): Promise<LatestInfo> {

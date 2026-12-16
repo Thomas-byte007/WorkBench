@@ -1,8 +1,8 @@
 {
-  "versionCode": 11,
-  "versionName": "2.0.2",
-  "notes": "更换应用图标：纸飞机与航线，蓝青冷亮渐变",
-  "apk": "https://raw.githubusercontent.com/Thomas-byte007/WorkBench/main/workbench-v2.0.2.apk",
-  "size": 4521888,
+  "versionCode": 12,
+  "versionName": "2.0.3",
+  "notes": "修复切换页面可能卡死的问题",
+  "apk": "https://raw.githubusercontent.com/Thomas-byte007/WorkBench/main/workbench-v2.0.3.apk",
+  "size": 4521884,
   "publishedAt": "2026-12-16"
 }

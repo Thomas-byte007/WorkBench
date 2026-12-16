@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import {
   useStore,
   updateSettings,
@@ -22,7 +22,7 @@ import { RecPrefsSheet, BlockManagerSheet } from '../components/RecSheets'
 import { IconTarget, IconBell, IconInfo, IconTrash, IconLayout, IconNewspaper, IconSliders, IconKey, IconMoon, IconDatabase, IconCopy, IconShield, IconStar, IconArrowUp, IconArrowDown, IconCalendar, IconBookmark, IconRefresh } from '../components/Icons'
 import type { Nav } from '../App'
 
-const VERSION = 'v2.0.2'
+const VERSION = 'v2.0.3'
 
 function Seg<T extends string>({ value, options, onChange }: { value: T; options: [T, string][]; onChange: (v: T) => void }) {
   return (
@@ -55,9 +55,13 @@ export default function Profile({ nav }: { nav: Nav }) {
   const [aiOpen, setAiOpen] = useState(false)
   const [checking, setChecking] = useState(false)
   const [verName, setVerName] = useState('')
-  void getRunningVersion().then((v) => setVerName(`v${v.name}`))
+  useEffect(() => {
+    void getRunningVersion().then((v) => setVerName(`v${v.name}`))
+  }, [])
 
-  void getApiKey().then((k) => setHasKey(k.length > 0))
+  useEffect(() => {
+    void getApiKey().then((k) => setHasKey(k.length > 0))
+  }, [])
   const ai: AiSettings = s.settings.ai
 
   const onPushToggle = async () => {
