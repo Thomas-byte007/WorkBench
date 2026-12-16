@@ -9,6 +9,8 @@ import SchoolDetail from './views/SchoolDetail'
 import Brief from './views/Brief'
 import AiFeed from './views/AiFeed'
 import { ToastHost } from './components/Toast'
+import { UpdateModal } from './components/UpdateModal'
+import { autoCheck, showUpdate } from './utils/update'
 import { IconBot, IconCap, IconHome, IconNewspaper, IconUser } from './components/Icons'
 import { useStore } from './store'
 import { refreshNews } from './news/store'
@@ -37,6 +39,10 @@ const themeOverride = params.get('theme')
 // 开发/截图用：?w=390 在桌面浏览器里模拟手机宽度（桌面窗口存在最小宽度限制）
 const vwOverride = params.get('w')
 if (vwOverride) document.documentElement.dataset.vw = vwOverride
+// 开发/截图用：?update=1 强制显示更新弹窗
+if (params.get('update') === '1') {
+  setTimeout(() => showUpdate({ versionCode: 11, versionName: '2.1.0', notes: '示例更新说明\n第二行', apk: '', size: 4.4 * 1024 * 1024, publishedAt: '' }, { code: 10, name: '2.0.1' }), 800)
+}
 
 export default function App() {
   const [tab, setTab] = useState<Tab>(initialTab)
@@ -60,14 +66,19 @@ export default function App() {
     return () => mq.removeEventListener('change', apply)
   }, [s.settings.theme])
 
-  /* 打开应用 / 回到前台：距上次成功刷新超过 30 分钟则自动更新（不阻塞渲染） */
+  /* 打开应用 / 回到前台：刷新新闻；检查新版本（有更新则弹窗，6 小时内不重复） */
   useEffect(() => {
     void refreshNews()
+    const timer = window.setTimeout(() => void autoCheck(), 3000)
     let handle: PluginListenerHandle | null = null
-    void CapApp.addListener('resume', () => void refreshNews()).then((h) => {
+    void CapApp.addListener('resume', () => {
+      void refreshNews()
+      void autoCheck()
+    }).then((h) => {
       handle = h
     })
     return () => {
+      window.clearTimeout(timer)
       void handle?.remove()
     }
   }, [])
@@ -123,6 +134,7 @@ export default function App() {
       </nav>
       {detailId !== null && <SchoolDetail id={detailId} onBack={() => setDetailId(null)} />}
       {scheduleOpen && <Schedule onBack={() => setScheduleOpen(false)} />}
+      <UpdateModal />
       <ToastHost />
     </div>
   )

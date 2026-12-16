@@ -12,16 +12,17 @@ import { HOME_MODULES, type BriefMode, type Theme } from '../types'
 import { daysLeft } from '../utils/date'
 import { isNative, scheduleDailyPush, requestNotifPermission } from '../utils/notify'
 import { clearAiCache, getApiKey, setApiKey, testConnection, type AiSettings } from '../utils/deepseek'
+import { checkUpdate, getRunningVersion, promptIfAvailable } from '../utils/update'
 import { clearNewsCache, useNewsState } from '../news/store'
 import { ENTRIES } from '../data/schools'
 import { showToast } from '../components/Toast'
 import { Sheet } from '../components/Sheet'
 import { Switch, SettingRow, SectionTitle } from '../components/ui'
 import { RecPrefsSheet, BlockManagerSheet } from '../components/RecSheets'
-import { IconTarget, IconBell, IconInfo, IconTrash, IconLayout, IconNewspaper, IconSliders, IconKey, IconMoon, IconDatabase, IconCopy, IconShield, IconStar, IconArrowUp, IconArrowDown, IconCalendar, IconBookmark } from '../components/Icons'
+import { IconTarget, IconBell, IconInfo, IconTrash, IconLayout, IconNewspaper, IconSliders, IconKey, IconMoon, IconDatabase, IconCopy, IconShield, IconStar, IconArrowUp, IconArrowDown, IconCalendar, IconBookmark, IconRefresh } from '../components/Icons'
 import type { Nav } from '../App'
 
-const VERSION = 'v2.0.0'
+const VERSION = 'v2.0.1'
 
 function Seg<T extends string>({ value, options, onChange }: { value: T; options: [T, string][]; onChange: (v: T) => void }) {
   return (
@@ -52,6 +53,9 @@ export default function Profile({ nav }: { nav: Nav }) {
   const [hasKey, setHasKey] = useState<boolean | null>(null)
   const [testing, setTesting] = useState(false)
   const [aiOpen, setAiOpen] = useState(false)
+  const [checking, setChecking] = useState(false)
+  const [verName, setVerName] = useState('')
+  void getRunningVersion().then((v) => setVerName(`v${v.name}`))
 
   void getApiKey().then((k) => setHasKey(k.length > 0))
   const ai: AiSettings = s.settings.ai
@@ -314,6 +318,24 @@ export default function Profile({ nav }: { nav: Nav }) {
       </div>
 
       <SectionTitle>关于</SectionTitle>
+      <div className="card">
+        <SettingRow
+          icon={<IconRefresh size={18} />}
+          tint="var(--teal-tint)"
+          title="检查更新"
+          sub={checking ? '正在检查…' : `当前 ${verName} · 有新版本时会弹窗提示`}
+          onClick={() => {
+            if (checking) return
+            setChecking(true)
+            void checkUpdate(true).then((r) => {
+              setChecking(false)
+              const msg = promptIfAvailable(r)
+              if (msg) showToast(msg)
+            })
+          }}
+          right={<span className="chev">›</span>}
+        />
+      </div>
       <div className="card" style={{ padding: '15px 16px' }}>
         <div style={{ display: 'flex', gap: 8 }}>
           <IconInfo size={16} style={{ color: 'var(--ink3)', flex: 'none', marginTop: 2 }} />

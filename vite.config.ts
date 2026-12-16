@@ -15,6 +15,13 @@ const proxy = Object.fromEntries(
   ]),
 )
 
+// 应用内更新检查读取仓库里的 latest.json
+proxy['/np/githubraw'] = {
+  target: 'https://raw.githubusercontent.com',
+  changeOrigin: true,
+  rewrite: (p: string) => p.replace(/^\/np\/githubraw/, ''),
+}
+
 export default defineConfig({
   plugins: [react()],
   server: { port: 5173, host: true, proxy },

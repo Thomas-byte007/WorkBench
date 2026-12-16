@@ -11,3 +11,7 @@ scripts/.*-bundle.mjs
 个人工作台-v1.5.1.apk
 
 .test-shots2/
+
+workbench-*.apk
+!workbench-v2.0.1.apk
+个人工作台-*.apk
